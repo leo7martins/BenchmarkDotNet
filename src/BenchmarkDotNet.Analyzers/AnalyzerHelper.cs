@@ -219,25 +219,6 @@ internal static class AnalyzerHelper
         return false;
     }
 
-    /// <summary>
-    /// Every named type declared in <paramref name="compilation"/> (including nested types), in no particular order.
-    /// </summary>
-    public static IEnumerable<INamedTypeSymbol> EnumerateNamedTypesInCompilation(Compilation compilation)
-    {
-        foreach (var type in EnumerateNamedTypesInNamespace(compilation.Assembly.GlobalNamespace))
-        {
-            yield return type;
-        }
-
-        foreach (var referencedAssembly in compilation.SourceModule.ReferencedAssemblySymbols)
-        {
-            foreach (var type in EnumerateNamedTypesInNamespace(referencedAssembly.GlobalNamespace))
-            {
-                yield return type;
-            }
-        }
-    }
-
     private static IEnumerable<INamedTypeSymbol> EnumerateNamedTypesInNamespace(INamespaceSymbol namespaceSymbol)
     {
         foreach (var member in namespaceSymbol.GetMembers())
@@ -280,7 +261,7 @@ internal static class AnalyzerHelper
     {
         var baseTypes = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
 
-        foreach (var type in EnumerateNamedTypesInCompilation(compilation))
+        foreach (var type in EnumerateNamedTypesInNamespace(compilation.Assembly.GlobalNamespace))
         {
             if (type.TypeKind != TypeKind.Class || !HasBenchmarkMethod(type, benchmarkAttributeType))
             {
